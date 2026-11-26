@@ -55,8 +55,8 @@ is one or two lines, written like a figure caption: plain weight, no sentence in
 
 ## Also this sprint
 
-One card per item, most visible first, at most 3 per row, all at one text size. The grid
-CSS is in `marp-rendering.md`.
+One card per item, most visible first, at most 3 per row, all at one text size. The theme
+styles the grid: see Theme rules in `marp-rendering.md`.
 
 ```markdown
 <!-- _footer: 'KEY-124 · KEY-125' -->

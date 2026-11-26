@@ -69,36 +69,14 @@ When a slide overflows, fix it in this order:
 
 ## Theme rules
 
-Put deck-wide fixes in the theme, not in a deck's front matter.
+The slide patterns need three things from the theme:
 
-```css
-/* Marp renders emoji as <img class="emoji">; a theme that displays images as blocks drops
- * them onto their own line. Keep them inline at text size. */
-section img.emoji {
-  display: inline;
-  height: 1em;
-  margin: 0;
-  vertical-align: -0.15em;
-}
+- Emoji stay inline at text size.
+- Native video controls are hidden; `marp-engine.mjs` adds a full-window player.
+- A `.cards` grid: one `<div>` per card, at most 3 per row.
 
-/* Native video controls don't work inside Marp's scaled slide: Safari draws them at the
- * wrong scale and clips them, Chromium shows them only while the pointer moves. Hide them;
- * a click opens the full-window player from marp-engine.mjs. */
-section video {
-  cursor: zoom-in;
-}
-
-section video::-webkit-media-controls {
-  display: none !important;
-}
-
-/* "Also this sprint" grid: one card per item, at most 3 per row, one text size. The h4 is
- * the card's type line. */
-section .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6em; margin-top: 0.5em; }
-section .cards > div { background: color-mix(in srgb, currentColor 6%, transparent); padding: 0.5em 0.7em; border-radius: 6px; }
-section .cards h4 { font-size: 0.55em; font-weight: normal; color: color-mix(in srgb, currentColor 55%, transparent); margin: 0 0 0.2em; }
-section .cards p { font-size: 0.7em; margin: 0; }
-```
+The Aurora theme (`beautifoo/marp-theme-aurora`) does all three. With another theme, add
+them to the theme, not to a deck.
 
 Card markup: a `<div class="cards">` holding one `<div>` per card, with Markdown inside and
 blank lines around it (Marp needs `html: true` for this, already in the config). The full
