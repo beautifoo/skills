@@ -101,4 +101,4 @@ Do these in order. Report between phases; do not chain them silently.
 | write or edit any text on a slide, card, caption or note | `wording.md` |
 | write speaker notes, fix their format, budget the slot or cut the speech to fit | `speaker-notes.md` |
 | verify the deck, answer "is this accurate?", or check a claim the user dictated | `accuracy-review.md` |
-| render, fix an overflowing slide or misplaced emoji, or set up the card grid, video autoplay (bundled `marp-engine.mjs`) or presenter view | `marp-rendering.md` |
+| render, fix an overflowing slide or misplaced emoji, or set up the card grid, video autoplay (the Aurora theme's `marp-engine.ts`) or presenter view | `marp-rendering.md` |

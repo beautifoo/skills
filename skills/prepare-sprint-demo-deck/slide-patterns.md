@@ -55,41 +55,29 @@ is one or two lines, written like a figure caption: plain weight, no sentence in
 
 ## Also this sprint
 
-One card per item, most visible first, at most 3 per row, all at one text size. The grid
-CSS is in `marp-rendering.md`.
+One card per item, most visible first, at most 3 per row, all at one text size. The theme
+styles the grid: see Theme rules in `marp-rendering.md`.
 
 ```markdown
 <!-- _footer: 'KEY-124 · KEY-125' -->
 
 ## Also this sprint
 
-<div class="cards">
-<div>
+- ### 🐛 Bugfix · Medium
 
-#### 🐛 Bugfix · Medium
+  **<Short name>**: on <platform>, <what happens now>, so <the symptom> no longer happens.
 
-**<Short name>**: on <platform>, <what happens now>, so <the symptom> no longer happens.
+- ### ✨ Feature · Major
 
-</div>
-<div>
+  **<Short name>**: <what it does now>, <the condition it holds under>.
 
-#### ✨ Feature · Major
+- ### 🛠️ Tooling
 
-**<Short name>**: <what it does now>, <the condition it holds under>.
-
-</div>
-<div>
-
-#### 🛠️ Tooling
-
-**<Tool>** (`<repo>`): <what it does now>.
-
-</div>
-</div>
+  **<Tool>** (`<repo>`): <what it does now>.
 ```
 
-- The `####` line is the card's type line (see Type labels). The theme renders it small,
-  grey and in normal case.
+- The `###` line is the card's type line (see Type labels). It comes first in its list
+  item: that is how the theme finds the grid. The theme renders it small, bold and grey.
 - After the bold name comes one sentence of about 20 words: what happens now, plus its
   condition. A bugfix states its symptom ("no longer …"). A condition beats the word guide:
   never drop one to fit.
@@ -111,7 +99,7 @@ CSS is in `marp-rendering.md`.
   shipped a click fix is a 🐛 Bugfix. Work outside the product repos is always 🛠️ Tooling.
 - One emoji per type, the same everywhere in the deck.
 - A demo item's type line is `_<emoji> <Type> · <Priority>_` (`_🐛 Bugfix · Major_`); a
-  card's type line is `#### <emoji> <Type> · <Priority>`. Without a ticket, both drop
+  card's type line is `### <emoji> <Type> · <Priority>`. Without a ticket, both drop
   ` · <Priority>`.
 - The priority is the ticket's live tracker priority, at every level, not only the top one.
   The closing slide shows none.
