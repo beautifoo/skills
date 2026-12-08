@@ -46,6 +46,10 @@ Now we let the player retry on its own, so the picture just waits and carries on
   the thing instead of a loose "it": "…but they weren't the cause, and anyone who played a
   recording that soon got the bug", not "…weren't the cause: anyone who played a recording
   that soon got it".
+- Write in the presenter's own voice. A transcript of an earlier demo shows it best: take its
+  sentence shapes, connectives and transitions, not its exact lines. Without one, take the
+  voice from their past notes. Put a condition the room must hear inside the main sentence:
+  presenters skip a trailing line.
 - The demo note starts the video immediately and talks over it; cue lines to the captions
   the video shows.
 - Close with two paragraphs, "That's it from me." and "Thanks, and happy to take any
