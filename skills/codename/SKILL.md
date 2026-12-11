@@ -80,9 +80,6 @@ sharpen it.
 
 ## Keep one universe
 
-- If `~/.claude/codenames.md` exists, read it first: never re-suggest a name it lists, and let
-  what's there set the house style. Once the user picks, append `- name — repo — generation`.
-  If that file doesn't exist, leave it alone unless asked.
 - Two consecutive requests shouldn't land in the same generation — unless the projects are
   siblings in one family, in which case they should, and the names should rhyme in register.
 - A project type never maps to a fixed name. Same brief, different day, different word.
