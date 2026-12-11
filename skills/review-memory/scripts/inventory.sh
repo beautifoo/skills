@@ -15,7 +15,8 @@ if [ "${1:-}" = --order ]; then order=1; shift; fi
 [ $# -gt 0 ] || { echo "usage: inventory.sh [--order] <memory folder>..." >&2; exit 64; }
 
 # Index links are "](file.md)"; parentheses inside descriptions are not links.
-index_links() { grep -o '](\([^)/]*\.md\))' "$1" | sed 's/^](//; s/)$//'; }
+# grep exits 1 on an index with no links; that is not an error here.
+index_links() { { grep -o '](\([^)/]*\.md\))' "$1" || true; } | sed 's/^](//; s/)$//'; }
 
 for dir in "$@"; do
 	dir=$(cd -- "$dir" && pwd -P)
