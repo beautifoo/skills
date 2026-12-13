@@ -72,8 +72,8 @@ When a slide overflows, fix it in this order:
 The slide patterns need three things from the theme:
 
 - Emoji stay inline at text size.
-- Native video controls are hidden; `marp-engine.ts` adds a full-window player.
 - A card grid: a list whose items each start with an `###` line, at most 3 per row.
+- Slide videos are centred and no wider than the slide.
 
 The Aurora theme (`beautifoo/marp-theme-aurora`) does all three. With another theme, add
 them to the theme, not to a deck.
@@ -92,9 +92,12 @@ later, which imports a `.ts` file without a build step: older Node cannot load t
 Node prints one harmless `ExperimentalWarning` per run.
 
 ```html
-<video data-autoplay src="./media/demo.mp4" poster="./media/demo-still.png" muted playsinline style="display:block;width:100%;"></video>
+<video data-autoplay src="./media/demo.mp4" poster="./media/demo-still.png" muted playsinline style="height:360px;"></video>
 ```
 
+- Size: `height:360px` fits a one-line title, the video and a two-line caption above the
+  footer, at any aspect ratio. With a two-line title, use `height:300px`. The video keeps its
+  ratio, and the theme centres it.
 - `data-autoplay`: plays muted from the start when its slide becomes current, pauses when
   the deck moves on. Only in the audience window, never in the presenter view or its
   next-slide preview.

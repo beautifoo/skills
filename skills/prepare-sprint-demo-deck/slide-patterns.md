@@ -44,7 +44,7 @@ _<emoji> <Type> · <Priority>_
 
 ## Demo: <what it shows>
 
-<video data-autoplay src="./media/demo.mp4" poster="./media/demo-still.png" muted playsinline style="display:block;width:100%;"></video>
+<video data-autoplay src="./media/demo.mp4" poster="./media/demo-still.png" muted playsinline style="height:360px;"></video>
 
 > <what was simulated or shown, and what differs>
 ```
