@@ -62,7 +62,7 @@ source = "beautifoo/skills"
 
 `~/.agents` is managed by `@sentry/dotagents` — use its CLI, not copied files.
 My personal config (the `agents.toml` that fetches these) lives in
-[LRNZ09/dotconfigs](https://github.com/LRNZ09/dotconfigs), at
+[LRNZ09/nixfiles](https://github.com/LRNZ09/nixfiles), at
 `configs/agents/agents.toml`.
 
 ## Skills
