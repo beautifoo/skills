@@ -176,7 +176,7 @@ subscribes to is dead code). Restart the dev server after switching branches.
 
 Run these before handing over a recording:
 
-- [ ] `verify-viewport.png` shows all four corner markers and the centre crosshair
+- [ ] `verify-viewport.jpg` shows all four corner markers and the viewport size in the centre
 - [ ] `ffprobe` reports `sample_aspect_ratio=1:1` and a constant frame rate. The pixel
       resolution equals the target only at `fitScale === 1`; below that, check the aspect ratio
       instead and expect a softer picture
