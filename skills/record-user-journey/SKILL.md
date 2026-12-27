@@ -59,37 +59,30 @@ cleared on each run; nothing else in it is touched.
 ## Before/after comparisons
 
 Recording the same journey against two builds is the common case, and the pair only reads as
-evidence if the presentation is identical every time. Run the same journey file twice, into
-separate `--out` directories, then compose:
+evidence if the presentation is identical every time. Run the same journey file twice, each
+time into a new `--out` directory: a run that failed can leave the files of an older run in
+place. Then list the facts that differ, one line per value (needs `jq`):
 
-```sh
-scripts/side-by-side.sh <before.mp4> <after.mp4> <out-dir> <TICKET> [before-label] [after-label]
+```bash
+diff <(jq -c '.facts | tostream | select(length == 2)' before/journey.json) \
+     <(jq -c '.facts | tostream | select(length == 2)' after/journey.json)
 ```
 
 **The standard, so a comparison looks the same across tickets:**
 
-- **Filename** `<TICKET>-before-after-side-by-side.mp4`, with the single-build clips as
-  `<TICKET>-before.mp4` / `<TICKET>-after.mp4` and stills as `<TICKET>-still-<what>.png`.
-  Recognisable from the filename alone, and successive tickets sort together.
-- **Labels are floating badges in each pane's top-left corner**, over the video: pastel red
-  `#F2A6A6` for before, pastel green `#A8DCB0` for after, so the colour says bad/good before
-  a word is read. Ink is a deep tint of the same hue (`#5A1111`, `#14431F`), never white —
-  white on either pastel measures under 2:1 and is unreadable, while these land at 7.1:1 and
-  7.3:1. 50px tall, inset 17x20 in a 1280-wide pane. Not a header bar above the panes — a bar
-  steals height from both and pushes the app's own top-of-screen UI (a search field, the
-  caption) away from the frame edge it was designed against. The badge sits in a corner apps
-  leave empty.
-- **Geometry** two 1280x720 panes plus a 4px separator, so 2564x720; 30fps CFR, yuv420p.
-- **A markdown summary next to the video**, `<TICKET>-before-after.md`: what was recorded in
-  two lines, then a table of every fact field whose value differs between the runs. The
-  script generates it from the two facts files, and omits rows that are identical — a table
-  where most rows say "unchanged" buries the two or three that carry the result.
-- **Keep implementation detail out of that table, and make every row that stays readable on
-  its own.** A summary is read by people who were not in the investigation, and a number they
-  cannot interpret is worse than no number: it invites a wrong conclusion. Declare the noisy
-  fields in the journey as `summaryExclude` (leaf names, or `fact.field` for one specific
-  row); the script drops them and footnotes how many it withheld, so nothing is hidden
-  silently. Two kinds belong there:
+- **One folder, with the ticket in every name:** the clips `<TICKET>-before.mp4` and
+  `<TICKET>-after.mp4`, the two `journey.json` files as `<TICKET>-before-facts.json` and
+  `<TICKET>-after-facts.json`, stills as `<TICKET>-still-<what>.png`, and the summary
+  `<TICKET>-before-after.md`.
+- **The summary says in two lines what was recorded.** Then it has a table with the columns
+  measurement, before and after, and one row for each fact that differs. Copy every value from
+  the output of the command. Leave out facts that are the same: a table where most rows say
+  "unchanged" buries the two or three that carry the result.
+- **If a run stopped early, say that first.** Its `journey.json` has the reason in `aborted`,
+  and often that is the bug.
+- **Keep implementation detail out of the table, and say how many rows you left out.** A
+  summary is read by people who were not in the investigation, and a number they cannot
+  interpret is worse than no number: it invites a wrong conclusion. Two kinds stay out:
   - **Technical** — internal geometry with no user-visible meaning (a virtualizer's row
     height in px, its loaded-row count, a JS heap figure that excludes the resource the fix
     is actually about).
@@ -98,14 +91,14 @@ scripts/side-by-side.sh <before.mp4> <after.mp4> <out-dir> <TICKET> [before-labe
     paginated, so the same value can move in either direction for reasons unrelated to the
     change. Prefer a self-describing form: `"6 of 6 recording tiles"` says what a bare `6`
     cannot, and stays true whatever the window happens to contain.
-- **Alignment** a journey with fixed holds runs to the same length twice, so any difference
-  is start-up latency at the head. The script trims the head of the longer clip so the two
-  align at the *tail*, where the summary panel is, and says so when it does. Drift then
-  lands in the idle opening rather than across a caption, where one pane would appear a step
-  ahead of the other.
+- **Show the clips next to each other.** In a GitHub pull request, upload both clips and put a
+  `<video src="…" />` with the uploaded URL into each of two cells in one table row. GitHub
+  shows both as players.
 
-The script needs ImageMagick: most ffmpeg builds ship without libfreetype, so `drawtext` is
-unavailable and the badges have to be rendered as PNGs and overlaid.
+**This skill makes no combined video.** If another tool makes one, say if its two sides are
+lined up. The app answers at a different speed in each run, so without a line-up the sides
+soon show different steps, and a viewer can take that for a difference between the builds. The
+time of each caption is in `captionTimeline` in `journey.json`.
 
 **Both runs must see the same fixture data.** Two runs against drifting fixtures produce a
 diff of the fixtures, not of the builds. Confirm the data is stable before the first run
