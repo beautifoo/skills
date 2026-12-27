@@ -29,3 +29,11 @@ jobs:
           status=0
           node skills/record-user-journey/driver.mjs || status=$?
           test "$status" -eq 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.17
+      - name: An older Node stops with a message
+        run: |
+          status=0
+          node skills/record-user-journey/driver.mjs || status=$?
+          test "$status" -eq 1

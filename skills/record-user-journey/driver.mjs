@@ -948,5 +948,10 @@ const main = async () => {
   await finish();
 };
 
+// Older versions have no import.meta.main: they would record nothing and exit 0.
+if (import.meta.main == null) {
+  console.error(`driver.mjs needs Node 22.18+ or 24.2+, this is ${process.versions.node}`);
+  process.exit(1);
+}
 // Record only when run as a script, so that tests can import this file.
 if (import.meta.main) await main();
