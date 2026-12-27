@@ -902,7 +902,7 @@ const main = async () => {
     if (timeline.length) await writeFile(path.join(OUT, "frames.txt"), concatList(timeline));
     const held = heldFrames(frames);
     await writeFile(path.join(OUT, "journey.json"),
-      JSON.stringify({ journey: journey.name, frames: frames.length, firstMeta, fitScale, heldFrames: held, captionTimeline, summaryExclude: journey.summaryExclude ?? [], facts, ...extra }, null, 2));
+      JSON.stringify({ journey: journey.name, frames: frames.length, firstMeta, fitScale, heldFrames: held, captionTimeline, facts, ...extra }, null, 2));
     await restoreBrowser();
     log(`captured ${frames.length} frames into ${OUT}`);
     if (held.length) log(`held frames (the picture repeats here): ${held.map((h) => `${h.atSeconds}s for ${h.heldFor}s`).join(", ")}`);
