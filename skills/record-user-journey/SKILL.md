@@ -16,6 +16,8 @@ Every rule below exists to keep the recording faithful.
 
 ## Prerequisites
 
+Node 22.18+ or 24.2+, and ffmpeg for the encode. Then:
+
 1. The app running locally, and a Chrome you control:
    ```sh
    /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
