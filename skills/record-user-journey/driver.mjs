@@ -265,12 +265,15 @@ const main = async () => {
   const frames = [];
   let frameCount = 0;
   let firstMeta = null;
+  let clipFrom = 0;
   let capturing = false;
   let captureStoppedAt = 0;
   const pendingWrites = new Set();
   listeners.add((m) => {
     if (m.method !== "Page.screencastFrame") return;
     const { data, sessionId, metadata } = m.params;
+    // Chrome can take long to compress a picture, and then bring one of the page before the clip.
+    if (metadata.timestamp < clipFrom) return void send("Page.screencastFrameAck", { sessionId });
     if (frames.length === 0) firstMeta = metadata;
     // Record the frame synchronously. An async handler that pushed after awaiting the ack and
     // the disk write let two frames interleave, so the concat list came out non-chronological:
@@ -366,14 +369,13 @@ const main = async () => {
       const opensClip = capturing && step === opening;
       if (opensClip) {
         await stopCapture();
-        // Chrome still sends the pictures that it was compressing, up to about 200 ms later.
-        await sleep(500);
+        // The time on a picture is when it should be on the screen, which can be just after the stop.
+        await sleep(100);
+        clipFrom = Date.now() / 1000;
+        frames.length = 0;
       }
       await navigate(url);
-      if (opensClip) {
-        frames.length = 0;
-        await startCapture();
-      }
+      if (opensClip) await startCapture();
       if (step.waitFor && !(await waitFor(`!!document.querySelector(${JSON.stringify(step.waitFor)})`, step.tries ?? 30)))
         await fail(`after navigating to ${url}, ${step.waitFor} never appeared`);
       await sleep(step.settle ?? 2500);

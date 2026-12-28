@@ -67,12 +67,12 @@ describe("the pictures in a clip", () => {
   });
 
   // Records the journey in a tab that shows a red page, and returns the path of the clip.
-  const record = async (name: string, journey: Readonly<Record<string, unknown>>): Promise<string> => {
+  const record = async (name: string, journey: Readonly<Record<string, unknown>>, nodeArgs: readonly string[] = []): Promise<string> => {
     const file = join(dir, `${name}.json`);
     const out = join(dir, name);
     await fetch(`http://127.0.0.1:${port}/json/new?${baseUrl}/red/${name}`, { method: "PUT" });
     await writeFile(file, JSON.stringify({ name, baseUrl, targetMatch: `/red/${name}$`, viewport: { width: 640, height: 360 }, tailMs: 200, ...journey }));
-    await run("node", [DRIVER, file, "--port", port, "--out", out]);
+    await run("node", [...nodeArgs, DRIVER, file, "--port", port, "--out", out]);
     return join(out, `${name}.mp4`);
   };
 
@@ -99,6 +99,11 @@ describe("the pictures in a clip", () => {
 
   test("start with that page also when the page before it is still loading", async () => {
     const mp4 = await record("unfinished", { steps: [{ goto: "/lime/next", settle: 300 }] });
+    expect(await coloursOf(mp4)).toEqual(["lime"]);
+  }, TIMEOUT_MS);
+
+  test("start with that page also when a picture of the page before comes late", async () => {
+    const mp4 = await record("late", { steps: [{ goto: "/lime", settle: 300 }] }, ["--import", join(import.meta.dir, "late-picture.ts")]);
     expect(await coloursOf(mp4)).toEqual(["lime"]);
   }, TIMEOUT_MS);
 
