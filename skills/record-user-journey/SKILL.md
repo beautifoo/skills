@@ -122,8 +122,11 @@ Start from `journeys/standby-teardown.example.json` and replace the selectors. K
 journey per scenario; they are small and readable. Every journey key and per-step option is
 listed in reference.md.
 
-Three things that are easy to get wrong when authoring one:
+Four things that are easy to get wrong when authoring one:
 
+- **The clip starts when the first `goto` has loaded**, because the tab can still show another
+  build until then. A `hold` before that `goto` starts the clip at once: with the page that is
+  already open, and then the loading.
 - **`verifyViewport` must run while capture is active** or it can only check the screenshot
   path, which cannot crop — it will pass while the recording is cropped. It says so when it
   falls back.
