@@ -53,7 +53,8 @@ node driver.mjs journeys/my-journey.json --out ./recording
 
 Outputs `recording/<name>.mp4`, the frames and concat list, and `journey.json` with every
 fact the run collected plus a list of held frames. A `verifyViewport` step also writes
-`verify-viewport.jpg`. `--no-encode` skips ffmpeg. The `frames/` subdirectory of `--out` is
+`verify-viewport.jpg`, or `verify-viewport.png` when no captured frame is available. `--no-encode`
+makes no video, but a `verifyViewport` step still runs ffmpeg. The `frames/` subdirectory of `--out` is
 cleared on each run; nothing else in it is touched.
 
 ## Before/after comparisons
