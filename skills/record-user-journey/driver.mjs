@@ -271,7 +271,7 @@ const main = async () => {
   listeners.add((m) => {
     if (m.method !== "Page.screencastFrame") return;
     const { data, sessionId, metadata } = m.params;
-    firstMeta ??= metadata;
+    if (frames.length === 0) firstMeta = metadata;
     // Record the frame synchronously. An async handler that pushed after awaiting the ack and
     // the disk write let two frames interleave, so the concat list came out non-chronological:
     // the closing frame ended up mid-list with 16ms, and an earlier frame inherited the tail
@@ -289,10 +289,18 @@ const main = async () => {
   async function startCapture() {
     if (capturing) return;
     capturing = true;
-    await send("Page.startScreencast", {
+    const before = frameCount;
+    const start = () => send("Page.startScreencast", {
       format: "jpeg", quality: journey.quality ?? 92,
       maxWidth: VIEW.width, maxHeight: VIEW.height, everyNthFrame: 1,
     });
+    // Chrome refuses the start while the tab changes to another document. Without another try, the
+    // run would get no picture at all and still end as a success.
+    let { error } = await start();
+    for (let i = 0; i < 100 && error != null; i++) { await sleep(50); ({ error } = await start()); }
+    if (error != null) await fail(`Chrome never started the capture: ${error.message}`);
+    // The next step can stop the capture at once, and the clip would then miss this page.
+    for (let i = 0; i < 40 && frameCount === before; i++) await sleep(100);
   }
   async function stopCapture() {
     if (!capturing) return;
@@ -330,6 +338,9 @@ const main = async () => {
   }
 
   // ---- steps -----------------------------------------------------------------
+  // These steps show nothing, so a goto after them still opens the first page of the journey.
+  const SILENT = ["verifyViewport", "read", "check", "expect", "block", "armKill", "resetTimeline"];
+  const opening = journey.steps?.find((step) => !SILENT.some((kind) => kind in step));
   const steps = {
     // A caption may be conditional on what the run actually found:
     //   { "caption": { "if": "!!facts.tile", "then": "...", "else": "..." } }
@@ -350,7 +361,19 @@ const main = async () => {
     async goto(step) {
       const url = BASE + fill(step.goto);
       log("navigating to", url);
+      // The tab still shows an older page, often the build recorded before this one. The clip
+      // starts anew after it: a new capture always sends a picture, even of a page that stands still.
+      const opensClip = capturing && step === opening;
+      if (opensClip) {
+        await stopCapture();
+        // Chrome still sends the pictures that it was compressing, up to about 200 ms later.
+        await sleep(500);
+      }
       await navigate(url);
+      if (opensClip) {
+        frames.length = 0;
+        await startCapture();
+      }
       if (step.waitFor && !(await waitFor(`!!document.querySelector(${JSON.stringify(step.waitFor)})`, step.tries ?? 30)))
         await fail(`after navigating to ${url}, ${step.waitFor} never appeared`);
       await sleep(step.settle ?? 2500);
@@ -930,7 +953,6 @@ const main = async () => {
     await fail("the page reports visibilityState hidden; raise the browser window and run again");
 
   if (journey.captureFrom !== "manual") await startCapture();
-  for (let i = 0; i < 40 && frameCount === 0; i++) await sleep(100);
   log("capture running, first frame:", JSON.stringify(firstMeta));
   if (firstMeta && (firstMeta.deviceWidth !== VIEW.width || firstMeta.deviceHeight !== VIEW.height))
     log(`WARNING: the captured surface reports ${firstMeta.deviceWidth}x${firstMeta.deviceHeight}`);
