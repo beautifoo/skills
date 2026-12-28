@@ -31,11 +31,13 @@ describe("the pictures in a clip", () => {
   // /red/anything is a page that is red and nothing else. /red/slow finishes loading long after it
   // is painted. /red/unfinished does so only when /lime/next is requested. It is busy when that page
   // arrives 200 ms later, so Chrome needs a moment to change the document and refuses a capture.
+  // /red/busy works for 7 s right before its first paint, and Chrome gets no picture of it until then.
   const nextRequested = Promise.withResolvers<void>();
   const SCRIPTS = new Map([
     ["slow", async () => { await Bun.sleep(300); return ""; }],
     ["unfinished", async () => { await nextRequested.promise; return "setTimeout(() => { for (const end = Date.now() + 400; Date.now() < end;); }, 100);"; }],
   ]);
+  const BUSY = "<script>onload = () => requestAnimationFrame(() => { for (const end = Date.now() + 7000; Date.now() < end;); });</script>";
   const server = Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
@@ -48,7 +50,7 @@ describe("the pictures in a clip", () => {
         nextRequested.resolve();
         await Bun.sleep(200);
       }
-      const script = SCRIPTS.has(name) ? `<script async src="/script/${name}"></script>` : "";
+      const script = SCRIPTS.has(name) ? `<script async src="/script/${name}"></script>` : name === "busy" ? BUSY : "";
       return new Response(`<!doctype html><body style="background:${colour}">${script}`, { headers: { "content-type": "text/html" } });
     },
   });
@@ -151,5 +153,17 @@ describe("the pictures in a clip", () => {
   test("do not come when Chrome refuses every capture, and the run fails with the reason", async () => {
     const recording = record("refused", { quality: 92.5, steps: [] });
     await expect(recording).rejects.toMatchObject({ code: 1, stdout: expect.stringContaining("Chrome never started the capture: Invalid parameters") });
+  }, TIMEOUT_MS);
+
+  test("do not come when the page is busy until the recording ends, and the run fails with the reason", async () => {
+    const [{ status }] = await Promise.allSettled([record("no-picture", { tailMs: 0, steps: [{ goto: "/lime/busy", settle: 0 }] })]);
+    const { aborted } = JSON.parse(await readFile(join(dir, "no-picture", "journey.json"), "utf8"));
+    expect({ status, aborted }).toEqual({ status: "rejected", aborted: "Chrome sent no picture" });
+  }, TIMEOUT_MS);
+
+  test("do not come when the journey never starts the capture, and the run still ends as a success", async () => {
+    await record("no-capture", { captureFrom: "manual", steps: [{ goto: "/lime", settle: 0 }] });
+    const { frames } = JSON.parse(await readFile(join(dir, "no-capture", "journey.json"), "utf8"));
+    expect(frames).toBe(0);
   }, TIMEOUT_MS);
 });

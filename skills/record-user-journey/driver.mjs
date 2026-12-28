@@ -918,6 +918,8 @@ const main = async () => {
     await stopCapture();
     // Frames still in flight would otherwise be missing from disk when ffmpeg reads the list.
     await Promise.allSettled([...pendingWrites]);
+    // Not in startCapture(): a busy page can send its first picture later, and the clip is still good.
+    if (captureStoppedAt && !frames.length && extra.aborted == null) await fail("Chrome sent no picture");
     // Defensive: the list must be chronological whatever order the writes completed in.
     frames.sort((a, b) => a.ts - b.ts);
     const lastFrame = frames.at(-1);
